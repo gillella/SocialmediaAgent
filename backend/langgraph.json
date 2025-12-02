@@ -1,0 +1,13 @@
+{
+  "$schema": "https://langchain-ai.github.io/langgraph/schemas/langgraph.config.json",
+  "graphs": {
+    "social_media_supervisor": "./graphs/main_graph.py:graph"
+  },
+  "env": ".env",
+  "python_version": "3.11",
+  "dependencies": ["."],
+  "dockerfile_lines": [
+    "RUN apt-get update && apt-get install -y libmagic1"
+  ]
+}
+

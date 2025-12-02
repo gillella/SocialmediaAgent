@@ -1,0 +1,269 @@
+# ===========================================
+# AI Social Media Manager - Docker Compose
+# ===========================================
+# Full stack deployment with evaluation tools
+
+services:
+  # ========================
+  # Core Infrastructure
+  # ========================
+  
+  postgres:
+    image: postgres:16-alpine
+    container_name: aismm-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+      POSTGRES_DB: ${POSTGRES_DB:-aismm}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./docker/init-db.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres} -d ${POSTGRES_DB:-aismm}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - aismm-network
+
+  redis:
+    image: redis:7-alpine
+    container_name: aismm-redis
+    restart: unless-stopped
+    command: redis-server --appendonly yes --maxmemory 256mb --maxmemory-policy allkeys-lru
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - aismm-network
+
+  # ========================
+  # LangGraph Backend
+  # ========================
+  
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: aismm-backend
+    restart: unless-stopped
+    ports:
+      - "2024:2024"
+    environment:
+      - DATABASE_URL=postgresql://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres}@postgres:5432/${POSTGRES_DB:-aismm}
+      - REDIS_URL=redis://redis:6379/0
+      - LANGFUSE_HOST=http://langfuse:3000
+      - PHOENIX_HOST=http://phoenix:6006
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}
+      - LANGSMITH_API_KEY=${LANGSMITH_API_KEY}
+      - LANGFUSE_PUBLIC_KEY=${LANGFUSE_PUBLIC_KEY}
+      - LANGFUSE_SECRET_KEY=${LANGFUSE_SECRET_KEY}
+    env_file:
+      - .env
+    volumes:
+      - ./backend:/app
+      - backend_cache:/root/.cache
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:2024/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    networks:
+      - aismm-network
+
+  # ========================
+  # Next.js Frontend
+  # ========================
+  
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: aismm-frontend
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      - NEXT_PUBLIC_LANGGRAPH_API_URL=http://localhost:2024
+      - NEXT_PUBLIC_APP_URL=http://localhost:3000
+      - NEXTAUTH_SECRET=${NEXTAUTH_SECRET}
+      - NEXTAUTH_URL=http://localhost:3000
+    env_file:
+      - .env
+    depends_on:
+      - backend
+    networks:
+      - aismm-network
+
+  # ========================
+  # Evaluation Stack
+  # ========================
+
+  # Phoenix (Arize) - Embeddings & Anomaly Detection
+  phoenix:
+    image: arizephoenix/phoenix:latest
+    container_name: aismm-phoenix
+    restart: unless-stopped
+    ports:
+      - "6006:6006"
+    environment:
+      - PHOENIX_WORKING_DIR=/mnt/data
+      - PHOENIX_PORT=6006
+    volumes:
+      - phoenix_data:/mnt/data
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:6006/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    networks:
+      - aismm-network
+
+  # Langfuse - Telemetry & Experiment Dashboard
+  langfuse:
+    image: langfuse/langfuse:latest
+    container_name: aismm-langfuse
+    restart: unless-stopped
+    ports:
+      - "3001:3000"
+    environment:
+      - DATABASE_URL=postgresql://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres}@postgres:5432/langfuse
+      - NEXTAUTH_SECRET=${NEXTAUTH_SECRET:-super-secret-nextauth}
+      - SALT=${LANGFUSE_SALT:-super-secret-salt}
+      - NEXTAUTH_URL=http://localhost:3001
+      - TELEMETRY_ENABLED=false
+      - LANGFUSE_ENABLE_EXPERIMENTAL_FEATURES=true
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3000/api/public/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    networks:
+      - aismm-network
+
+  # ========================
+  # MCP Servers (Optional)
+  # ========================
+
+  # Twitter MCP Server
+  mcp-twitter:
+    build:
+      context: ./mcp-servers/twitter
+      dockerfile: Dockerfile
+    container_name: aismm-mcp-twitter
+    restart: unless-stopped
+    ports:
+      - "8001:8000"
+    environment:
+      - TWITTER_API_KEY=${TWITTER_API_KEY}
+      - TWITTER_API_SECRET=${TWITTER_API_SECRET}
+      - TWITTER_BEARER_TOKEN=${TWITTER_BEARER_TOKEN}
+    env_file:
+      - .env
+    profiles:
+      - mcp
+    networks:
+      - aismm-network
+
+  # LinkedIn MCP Server
+  mcp-linkedin:
+    build:
+      context: ./mcp-servers/linkedin
+      dockerfile: Dockerfile
+    container_name: aismm-mcp-linkedin
+    restart: unless-stopped
+    ports:
+      - "8002:8000"
+    environment:
+      - LINKEDIN_CLIENT_ID=${LINKEDIN_CLIENT_ID}
+      - LINKEDIN_CLIENT_SECRET=${LINKEDIN_CLIENT_SECRET}
+    env_file:
+      - .env
+    profiles:
+      - mcp
+    networks:
+      - aismm-network
+
+  # ========================
+  # Development Tools
+  # ========================
+
+  # pgAdmin for database management
+  pgadmin:
+    image: dpage/pgadmin4:latest
+    container_name: aismm-pgadmin
+    restart: unless-stopped
+    ports:
+      - "5050:80"
+    environment:
+      - PGADMIN_DEFAULT_EMAIL=${PGADMIN_EMAIL:-admin@aismm.local}
+      - PGADMIN_DEFAULT_PASSWORD=${PGADMIN_PASSWORD:-admin}
+      - PGADMIN_CONFIG_SERVER_MODE=False
+    volumes:
+      - pgadmin_data:/var/lib/pgadmin
+    depends_on:
+      - postgres
+    profiles:
+      - dev
+    networks:
+      - aismm-network
+
+  # Redis Commander for cache inspection
+  redis-commander:
+    image: rediscommander/redis-commander:latest
+    container_name: aismm-redis-commander
+    restart: unless-stopped
+    ports:
+      - "8081:8081"
+    environment:
+      - REDIS_HOSTS=local:redis:6379
+    depends_on:
+      - redis
+    profiles:
+      - dev
+    networks:
+      - aismm-network
+
+# ========================
+# Networks
+# ========================
+
+networks:
+  aismm-network:
+    driver: bridge
+    name: aismm-network
+
+# ========================
+# Volumes
+# ========================
+
+volumes:
+  postgres_data:
+    name: aismm-postgres-data
+  redis_data:
+    name: aismm-redis-data
+  phoenix_data:
+    name: aismm-phoenix-data
+  pgadmin_data:
+    name: aismm-pgadmin-data
+  backend_cache:
+    name: aismm-backend-cache
