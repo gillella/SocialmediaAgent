@@ -498,11 +498,11 @@
 }
 
 .character-count-warning {
-  @apply text-warning;
+  color: hsl(var(--warning));
 }
 
 .character-count-danger {
-  @apply text-destructive;
+  color: hsl(var(--destructive));
 }
 
 /* ============================================
@@ -583,7 +583,7 @@
 }
 
 .metric-change-positive {
-  @apply text-success;
+  color: hsl(var(--success));
 }
 
 .metric-change-negative {
@@ -645,11 +645,13 @@
 }
 
 .badge-success {
-  @apply bg-success/15 text-success;
+  background-color: hsl(var(--success) / 0.15);
+  color: hsl(var(--success));
 }
 
 .badge-warning {
-  @apply bg-warning/15 text-warning;
+  background-color: hsl(var(--warning) / 0.15);
+  color: hsl(var(--warning));
 }
 
 .badge-destructive {
@@ -692,7 +694,7 @@
 }
 
 .status-online {
-  @apply bg-success;
+  background-color: hsl(var(--success));
 }
 
 .status-offline {
@@ -700,7 +702,7 @@
 }
 
 .status-busy {
-  @apply bg-warning;
+  background-color: hsl(var(--warning));
 }
 
 .status-error {
