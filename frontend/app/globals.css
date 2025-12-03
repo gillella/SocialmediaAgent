@@ -2,67 +2,93 @@
 @tailwind components;
 @tailwind utilities;
 
+/* ============================================
+   AISMM - AI Social Media Manager
+   FeedHive-Inspired Dark Theme
+   ============================================ */
+
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
 @layer base {
   :root {
+    /* Light theme (minimal - focus on dark) */
     --background: 0 0% 100%;
-    --foreground: 240 10% 3.9%;
+    --foreground: 222 47% 11%;
 
     --card: 0 0% 100%;
-    --card-foreground: 240 10% 3.9%;
+    --card-foreground: 222 47% 11%;
 
     --popover: 0 0% 100%;
-    --popover-foreground: 240 10% 3.9%;
+    --popover-foreground: 222 47% 11%;
 
-    --primary: 262.1 83.3% 57.8%;
-    --primary-foreground: 210 20% 98%;
+    --primary: 250 100% 65%;
+    --primary-foreground: 0 0% 100%;
 
-    --secondary: 240 4.8% 95.9%;
-    --secondary-foreground: 240 5.9% 10%;
+    --secondary: 220 14% 96%;
+    --secondary-foreground: 222 47% 11%;
 
-    --muted: 240 4.8% 95.9%;
-    --muted-foreground: 240 3.8% 46.1%;
+    --muted: 220 14% 96%;
+    --muted-foreground: 220 9% 46%;
 
-    --accent: 240 4.8% 95.9%;
-    --accent-foreground: 240 5.9% 10%;
+    --accent: 250 100% 65%;
+    --accent-foreground: 0 0% 100%;
 
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 0 0% 98%;
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 100%;
 
-    --border: 240 5.9% 90%;
-    --input: 240 5.9% 90%;
-    --ring: 262.1 83.3% 57.8%;
+    --success: 142 76% 36%;
+    --success-foreground: 0 0% 100%;
+
+    --warning: 38 92% 50%;
+    --warning-foreground: 0 0% 100%;
+
+    --border: 220 13% 91%;
+    --input: 220 13% 91%;
+    --ring: 250 100% 65%;
 
     --radius: 0.75rem;
+    
+    /* Sidebar */
+    --sidebar-width: 280px;
+    --sidebar-collapsed-width: 72px;
   }
 
   .dark {
-    --background: 240 10% 3.9%;
-    --foreground: 0 0% 98%;
+    /* Deep space dark theme - FeedHive inspired */
+    --background: 222 47% 6%;
+    --foreground: 210 40% 98%;
 
-    --card: 240 10% 3.9%;
-    --card-foreground: 0 0% 98%;
+    --card: 222 47% 8%;
+    --card-foreground: 210 40% 98%;
 
-    --popover: 240 10% 3.9%;
-    --popover-foreground: 0 0% 98%;
+    --popover: 222 47% 10%;
+    --popover-foreground: 210 40% 98%;
 
-    --primary: 263.4 70% 50.4%;
-    --primary-foreground: 210 20% 98%;
+    /* Vibrant purple-blue primary */
+    --primary: 250 100% 65%;
+    --primary-foreground: 0 0% 100%;
 
-    --secondary: 240 3.7% 15.9%;
-    --secondary-foreground: 0 0% 98%;
+    --secondary: 222 47% 12%;
+    --secondary-foreground: 210 40% 98%;
 
-    --muted: 240 3.7% 15.9%;
-    --muted-foreground: 240 5% 64.9%;
+    --muted: 222 47% 14%;
+    --muted-foreground: 215 20% 55%;
 
-    --accent: 240 3.7% 15.9%;
-    --accent-foreground: 0 0% 98%;
+    --accent: 250 100% 65%;
+    --accent-foreground: 0 0% 100%;
 
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 0 0% 98%;
+    --destructive: 0 63% 50%;
+    --destructive-foreground: 0 0% 100%;
 
-    --border: 240 3.7% 15.9%;
-    --input: 240 3.7% 15.9%;
-    --ring: 263.4 70% 50.4%;
+    --success: 142 76% 42%;
+    --success-foreground: 0 0% 100%;
+
+    --warning: 38 92% 50%;
+    --warning-foreground: 0 0% 0%;
+
+    --border: 222 47% 14%;
+    --input: 222 47% 12%;
+    --ring: 250 100% 65%;
   }
 }
 
@@ -70,15 +96,29 @@
   * {
     @apply border-border;
   }
+
+  html {
+    font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+  }
+
   body {
-    @apply bg-background text-foreground;
+    @apply bg-background text-foreground antialiased;
+    font-feature-settings: "rlig" 1, "calt" 1;
+  }
+
+  /* Selection color */
+  ::selection {
+    @apply bg-primary/30 text-foreground;
   }
 }
 
-/* Custom scrollbar */
+/* ============================================
+   Custom Scrollbar
+   ============================================ */
+
 ::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+  width: 6px;
+  height: 6px;
 }
 
 ::-webkit-scrollbar-track {
@@ -87,14 +127,29 @@
 
 ::-webkit-scrollbar-thumb {
   @apply bg-muted-foreground/20 rounded-full;
+  transition: background 0.2s;
 }
 
 ::-webkit-scrollbar-thumb:hover {
   @apply bg-muted-foreground/40;
 }
 
-/* Chat message animations */
-@keyframes message-appear {
+/* Firefox */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: hsl(var(--muted-foreground) / 0.2) transparent;
+}
+
+/* ============================================
+   Animations
+   ============================================ */
+
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes fade-up {
   from {
     opacity: 0;
     transform: translateY(10px);
@@ -105,79 +160,577 @@
   }
 }
 
-.message-appear {
-  animation: message-appear 0.3s ease-out forwards;
+@keyframes scale-in {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
 }
 
-/* AI typing indicator */
+@keyframes slide-in-right {
+  from {
+    opacity: 0;
+    transform: translateX(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+@keyframes pulse-glow {
+  0%, 100% {
+    box-shadow: 0 0 0 0 hsl(var(--primary) / 0.4);
+  }
+  50% {
+    box-shadow: 0 0 0 8px hsl(var(--primary) / 0);
+  }
+}
+
 @keyframes typing-dot {
-  0%, 60%, 100% {
-    transform: translateY(0);
-  }
-  30% {
-    transform: translateY(-8px);
-  }
+  0%, 60%, 100% { transform: translateY(0); }
+  30% { transform: translateY(-6px); }
+}
+
+.animate-fade-in {
+  animation: fade-in 0.3s ease-out;
+}
+
+.animate-fade-up {
+  animation: fade-up 0.4s ease-out;
+}
+
+.animate-scale-in {
+  animation: scale-in 0.2s ease-out;
+}
+
+.animate-slide-in-right {
+  animation: slide-in-right 0.3s ease-out;
+}
+
+.animate-shimmer {
+  background: linear-gradient(
+    90deg,
+    hsl(var(--muted)) 0%,
+    hsl(var(--muted-foreground) / 0.1) 50%,
+    hsl(var(--muted)) 100%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite;
+}
+
+.animate-pulse-glow {
+  animation: pulse-glow 2s infinite;
 }
 
 .typing-dot {
   animation: typing-dot 1.4s infinite;
 }
 
-.typing-dot:nth-child(2) {
-  animation-delay: 0.2s;
-}
+.typing-dot:nth-child(2) { animation-delay: 0.2s; }
+.typing-dot:nth-child(3) { animation-delay: 0.4s; }
 
-.typing-dot:nth-child(3) {
-  animation-delay: 0.4s;
-}
+/* Staggered animations */
+.stagger-1 { animation-delay: 0.05s; }
+.stagger-2 { animation-delay: 0.1s; }
+.stagger-3 { animation-delay: 0.15s; }
+.stagger-4 { animation-delay: 0.2s; }
+.stagger-5 { animation-delay: 0.25s; }
 
-/* Gradient text */
+/* ============================================
+   Gradient Utilities
+   ============================================ */
+
 .gradient-text {
-  @apply bg-clip-text text-transparent bg-gradient-to-r from-primary to-purple-500;
+  @apply bg-clip-text text-transparent;
+  background-image: linear-gradient(135deg, hsl(250 100% 65%), hsl(280 100% 65%));
 }
 
-/* Glass effect */
+.gradient-primary {
+  background: linear-gradient(135deg, hsl(250 100% 65%), hsl(280 100% 65%));
+}
+
+.gradient-mesh {
+  background: 
+    radial-gradient(at 40% 20%, hsl(250 100% 65% / 0.15) 0px, transparent 50%),
+    radial-gradient(at 80% 0%, hsl(280 100% 65% / 0.1) 0px, transparent 50%),
+    radial-gradient(at 0% 50%, hsl(200 100% 65% / 0.1) 0px, transparent 50%),
+    radial-gradient(at 80% 50%, hsl(340 100% 65% / 0.1) 0px, transparent 50%),
+    radial-gradient(at 0% 100%, hsl(250 100% 65% / 0.1) 0px, transparent 50%);
+}
+
+.gradient-border {
+  position: relative;
+  background: hsl(var(--card));
+  border-radius: var(--radius);
+}
+
+.gradient-border::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(135deg, hsl(250 100% 65% / 0.5), hsl(280 100% 65% / 0.5));
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+/* ============================================
+   Glass Effect
+   ============================================ */
+
 .glass {
-  @apply bg-white/80 dark:bg-slate-900/80 backdrop-blur-xl;
+  @apply bg-card/80 backdrop-blur-xl border border-border/50;
 }
 
-/* Platform badge styles */
+.glass-hover {
+  @apply transition-all duration-300;
+}
+
+.glass-hover:hover {
+  @apply bg-card/90 border-border/80;
+}
+
+/* ============================================
+   Platform Colors & Badges
+   ============================================ */
+
 .platform-badge {
-  @apply inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium;
+  @apply inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold transition-all;
+}
+
+.platform-twitter {
+  --platform-color: 203 89% 53%;
+}
+
+.platform-linkedin {
+  --platform-color: 201 100% 35%;
+}
+
+.platform-instagram {
+  --platform-color: 340 75% 54%;
+}
+
+.platform-facebook {
+  --platform-color: 214 89% 52%;
 }
 
 .platform-badge-twitter {
-  @apply bg-twitter/10 text-twitter;
+  @apply bg-twitter/15 text-twitter border border-twitter/20;
 }
 
 .platform-badge-linkedin {
-  @apply bg-linkedin/10 text-linkedin;
+  @apply bg-linkedin/15 text-linkedin border border-linkedin/20;
 }
 
 .platform-badge-instagram {
-  @apply bg-instagram/10 text-instagram;
+  @apply bg-instagram/15 text-instagram border border-instagram/20;
 }
 
 .platform-badge-facebook {
-  @apply bg-facebook/10 text-facebook;
+  @apply bg-facebook/15 text-facebook border border-facebook/20;
 }
 
-/* Content editor styles */
-.content-editor {
-  @apply prose prose-sm max-w-none dark:prose-invert;
+/* Platform icons with glow */
+.platform-icon {
+  @apply p-2 rounded-lg transition-all duration-200;
 }
 
-.content-editor:focus {
-  @apply outline-none;
+.platform-icon-twitter {
+  @apply bg-twitter/10 text-twitter hover:bg-twitter/20 hover:shadow-[0_0_20px_hsl(203_89%_53%/0.3)];
 }
 
-/* Chart container */
+.platform-icon-linkedin {
+  @apply bg-linkedin/10 text-linkedin hover:bg-linkedin/20 hover:shadow-[0_0_20px_hsl(201_100%_35%/0.3)];
+}
+
+.platform-icon-instagram {
+  @apply bg-instagram/10 text-instagram hover:bg-instagram/20 hover:shadow-[0_0_20px_hsl(340_75%_54%/0.3)];
+}
+
+.platform-icon-facebook {
+  @apply bg-facebook/10 text-facebook hover:bg-facebook/20 hover:shadow-[0_0_20px_hsl(214_89%_52%/0.3)];
+}
+
+/* ============================================
+   Card Styles
+   ============================================ */
+
+.card-interactive {
+  @apply bg-card border border-border rounded-xl transition-all duration-200;
+}
+
+.card-interactive:hover {
+  @apply border-border/80 shadow-lg shadow-black/5 dark:shadow-black/20;
+  transform: translateY(-2px);
+}
+
+.card-glow {
+  @apply relative overflow-hidden;
+}
+
+.card-glow::before {
+  content: '';
+  @apply absolute inset-0 opacity-0 transition-opacity duration-300;
+  background: radial-gradient(
+    600px circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
+    hsl(var(--primary) / 0.1),
+    transparent 40%
+  );
+}
+
+.card-glow:hover::before {
+  @apply opacity-100;
+}
+
+/* ============================================
+   Button Styles
+   ============================================ */
+
+.btn-primary {
+  @apply inline-flex items-center justify-center gap-2 px-4 py-2.5 
+         bg-primary text-primary-foreground font-semibold rounded-lg
+         transition-all duration-200 hover:opacity-90
+         focus:outline-none focus:ring-2 focus:ring-primary/50 focus:ring-offset-2 focus:ring-offset-background
+         disabled:opacity-50 disabled:cursor-not-allowed;
+}
+
+.btn-secondary {
+  @apply inline-flex items-center justify-center gap-2 px-4 py-2.5 
+         bg-secondary text-secondary-foreground font-medium rounded-lg
+         border border-border transition-all duration-200 
+         hover:bg-secondary/80 hover:border-border/80
+         focus:outline-none focus:ring-2 focus:ring-primary/50 focus:ring-offset-2 focus:ring-offset-background;
+}
+
+.btn-ghost {
+  @apply inline-flex items-center justify-center gap-2 px-4 py-2.5 
+         text-muted-foreground font-medium rounded-lg
+         transition-all duration-200 hover:bg-muted hover:text-foreground;
+}
+
+.btn-icon {
+  @apply inline-flex items-center justify-center p-2.5 
+         text-muted-foreground rounded-lg transition-all duration-200 
+         hover:bg-muted hover:text-foreground;
+}
+
+/* ============================================
+   Input Styles
+   ============================================ */
+
+.input-base {
+  @apply w-full px-4 py-3 bg-input border border-border rounded-lg
+         text-foreground placeholder:text-muted-foreground
+         transition-all duration-200
+         focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary;
+}
+
+.textarea-composer {
+  @apply w-full min-h-[120px] px-4 py-3 bg-transparent
+         text-foreground text-lg placeholder:text-muted-foreground
+         resize-none border-0
+         focus:outline-none focus:ring-0;
+}
+
+/* ============================================
+   Sidebar Styles
+   ============================================ */
+
+.sidebar {
+  @apply fixed left-0 top-0 h-screen w-[var(--sidebar-width)] 
+         bg-card border-r border-border
+         flex flex-col transition-all duration-300 z-40;
+}
+
+.sidebar-collapsed {
+  @apply w-[var(--sidebar-collapsed-width)];
+}
+
+.sidebar-item {
+  @apply flex items-center gap-3 px-4 py-3 mx-2 rounded-lg
+         text-muted-foreground font-medium transition-all duration-200
+         hover:bg-muted hover:text-foreground;
+}
+
+.sidebar-item-active {
+  @apply bg-primary/10 text-primary hover:bg-primary/15;
+}
+
+.sidebar-item-icon {
+  @apply w-5 h-5 flex-shrink-0;
+}
+
+/* ============================================
+   Composer Styles
+   ============================================ */
+
+.composer-container {
+  @apply bg-card border border-border rounded-2xl overflow-hidden;
+}
+
+.composer-header {
+  @apply flex items-center justify-between px-6 py-4 border-b border-border;
+}
+
+.composer-body {
+  @apply p-6;
+}
+
+.composer-footer {
+  @apply flex items-center justify-between px-6 py-4 border-t border-border bg-muted/30;
+}
+
+.character-count {
+  @apply text-sm font-medium tabular-nums;
+}
+
+.character-count-warning {
+  @apply text-warning;
+}
+
+.character-count-danger {
+  @apply text-destructive;
+}
+
+/* ============================================
+   Post Preview Card
+   ============================================ */
+
+.preview-card {
+  @apply bg-card border border-border rounded-xl overflow-hidden transition-all duration-200;
+}
+
+.preview-card-header {
+  @apply flex items-center gap-3 p-4 border-b border-border;
+}
+
+.preview-card-avatar {
+  @apply w-10 h-10 rounded-full bg-muted flex items-center justify-center;
+}
+
+.preview-card-body {
+  @apply p-4;
+}
+
+.preview-card-media {
+  @apply aspect-video bg-muted rounded-lg overflow-hidden;
+}
+
+.preview-card-footer {
+  @apply flex items-center gap-6 px-4 py-3 text-muted-foreground;
+}
+
+/* ============================================
+   Calendar Styles
+   ============================================ */
+
+.calendar-grid {
+  @apply grid grid-cols-7 gap-1;
+}
+
+.calendar-cell {
+  @apply aspect-square p-1 rounded-lg transition-all duration-200
+         hover:bg-muted cursor-pointer;
+}
+
+.calendar-cell-today {
+  @apply bg-primary/10 text-primary font-semibold;
+}
+
+.calendar-cell-selected {
+  @apply bg-primary text-primary-foreground;
+}
+
+.calendar-post-dot {
+  @apply w-1.5 h-1.5 rounded-full;
+}
+
+/* ============================================
+   Analytics Cards
+   ============================================ */
+
+.metric-card {
+  @apply bg-card border border-border rounded-xl p-6 transition-all duration-200;
+}
+
+.metric-card:hover {
+  @apply border-border/80;
+}
+
+.metric-value {
+  @apply text-3xl font-bold tracking-tight;
+}
+
+.metric-label {
+  @apply text-sm text-muted-foreground font-medium;
+}
+
+.metric-change {
+  @apply inline-flex items-center gap-1 text-sm font-medium;
+}
+
+.metric-change-positive {
+  @apply text-success;
+}
+
+.metric-change-negative {
+  @apply text-destructive;
+}
+
+/* ============================================
+   Chart Container
+   ============================================ */
+
 .chart-container {
-  @apply w-full h-[300px] rounded-lg border bg-card p-4;
+  @apply w-full h-[300px] rounded-xl border border-border bg-card p-4;
 }
 
-/* Skeleton loading */
+/* ============================================
+   Loading States
+   ============================================ */
+
 .skeleton {
   @apply animate-pulse bg-muted rounded;
 }
 
+.skeleton-text {
+  @apply h-4 bg-muted rounded;
+}
+
+.skeleton-avatar {
+  @apply w-10 h-10 bg-muted rounded-full;
+}
+
+.skeleton-card {
+  @apply bg-card border border-border rounded-xl p-6 space-y-4;
+}
+
+/* ============================================
+   Tooltip
+   ============================================ */
+
+.tooltip {
+  @apply absolute z-50 px-3 py-1.5 text-xs font-medium
+         bg-foreground text-background rounded-md
+         opacity-0 invisible transition-all duration-200;
+}
+
+.tooltip-visible {
+  @apply opacity-100 visible;
+}
+
+/* ============================================
+   Badge
+   ============================================ */
+
+.badge {
+  @apply inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold;
+}
+
+.badge-primary {
+  @apply bg-primary/15 text-primary;
+}
+
+.badge-success {
+  @apply bg-success/15 text-success;
+}
+
+.badge-warning {
+  @apply bg-warning/15 text-warning;
+}
+
+.badge-destructive {
+  @apply bg-destructive/15 text-destructive;
+}
+
+/* ============================================
+   AI Assistant Styles
+   ============================================ */
+
+.ai-bubble {
+  @apply bg-gradient-to-br from-primary/10 to-primary/5 
+         border border-primary/20 rounded-2xl p-4;
+}
+
+.ai-suggestion {
+  @apply flex items-start gap-3 p-3 rounded-xl bg-muted/50 
+         border border-border cursor-pointer transition-all duration-200
+         hover:bg-muted hover:border-border/80;
+}
+
+.ai-thinking {
+  @apply flex items-center gap-2 text-muted-foreground;
+}
+
+.ai-thinking-dots {
+  @apply flex gap-1;
+}
+
+.ai-thinking-dot {
+  @apply w-2 h-2 bg-primary rounded-full;
+}
+
+/* ============================================
+   Status Indicators
+   ============================================ */
+
+.status-dot {
+  @apply w-2 h-2 rounded-full;
+}
+
+.status-online {
+  @apply bg-success;
+}
+
+.status-offline {
+  @apply bg-muted-foreground;
+}
+
+.status-busy {
+  @apply bg-warning;
+}
+
+.status-error {
+  @apply bg-destructive;
+}
+
+/* ============================================
+   Responsive Utilities
+   ============================================ */
+
+@media (max-width: 768px) {
+  :root {
+    --sidebar-width: 100%;
+  }
+
+  .sidebar {
+    @apply w-full;
+  }
+}
+
+/* ============================================
+   Dark mode transitions
+   ============================================ */
+
+html {
+  transition: background-color 0.3s ease;
+}
+
+body,
+.bg-background,
+.bg-card {
+  transition: background-color 0.3s ease, border-color 0.3s ease;
+}

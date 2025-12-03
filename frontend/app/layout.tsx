@@ -1,24 +1,30 @@
-import type { Metadata } from "next";
-import { GeistSans } from "geist/font/sans";
-import { GeistMono } from "geist/font/mono";
-import "./globals.css";
+import type { Metadata } from 'next';
+import { ThemeProvider } from '@/components/providers/ThemeProvider';
+import './globals.css';
 
 export const metadata: Metadata = {
-  title: "AI Social Media Manager",
-  description: "AI-powered social media management platform with dynamic UI",
+  title: 'AISMM - AI Social Media Manager',
+  description: 'AI-powered social media management platform. Create, schedule, and analyze your content with intelligent automation.',
+  keywords: ['social media', 'AI', 'content management', 'scheduling', 'analytics'],
 };
 
 export default function RootLayout({
   children,
-}: Readonly<{
+}: {
   children: React.ReactNode;
-}>) {
+}) {
   return (
-    <html lang="en" className={`${GeistSans.variable} ${GeistMono.variable}`}>
-      <body className="min-h-screen bg-gradient-to-br from-slate-50 via-white to-violet-50 dark:from-slate-950 dark:via-slate-900 dark:to-violet-950">
-        {children}
+    <html lang="en" suppressHydrationWarning>
+      <body className="min-h-screen bg-background antialiased">
+        <ThemeProvider
+          attribute="class"
+          defaultTheme="dark"
+          enableSystem
+          disableTransitionOnChange={false}
+        >
+          {children}
+        </ThemeProvider>
       </body>
     </html>
   );
 }
-
